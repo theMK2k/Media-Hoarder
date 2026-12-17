@@ -128,6 +128,23 @@ function handleGraphQLErrors(body) {
 }
 
 /**
+ * Get the parsed __NEXT_DATA__ JSON which IMDB (Next.js) embeds in its pages.
+ * The script tag is identified by its id only, any other attributes are ignored.
+ * @param {string} html
+ * @returns {Object|null} null if the page doesn't contain __NEXT_DATA__
+ */
+function getNextData(html) {
+  const match = html.match(/<script\s(?:[^>]*\s)?id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+
+  if (!match) {
+    logger.warn("[getNextData] WARNING: __NEXT_DATA__ not found!");
+    return null;
+  }
+
+  return JSON.parse(match[1]);
+}
+
+/**
  * scrape IMDB Main Page Data (e.g. https://www.imdb.com/title/tt4154796)
  * @param {Object} movie
  * @param {Function} downloadFileCallback
@@ -218,9 +235,7 @@ async function scrapeIMDBmainPageData(movie, downloadFileCallback, db, actualDup
     // logger.log("[scrapeIMDBmainPageData] jsonData:", jsonData);
 
     // V3: we partially use the __NEXT_DATA__ data, too
-    const jsonDataNext = JSON.parse(
-      (html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/) || [null, "{}"])[1]
-    );
+    const jsonDataNext = getNextData(html) || {};
 
     // logger.log("[scrapeIMDBmainPageData] jsonDataNext:", logger.inspectObject(jsonDataNext));
 
@@ -312,6 +327,15 @@ async function scrapeIMDBmainPageData(movie, downloadFileCallback, db, actualDup
 
       const strVotes = jsonData.aggregateRating.ratingCount;
       result.$IMDB_numVotes = parseInt(strVotes);
+    }
+
+    // V3 (fallback)
+    if (!result.$IMDB_rating) {
+      const ratingsSummary = _.get(jsonDataNext, "props.pageProps.aboveTheFoldData.ratingsSummary", null);
+      if (ratingsSummary && ratingsSummary.aggregateRating && ratingsSummary.voteCount) {
+        result.$IMDB_rating = ratingsSummary.aggregateRating;
+        result.$IMDB_numVotes = ratingsSummary.voteCount;
+      }
     }
 
     // ## Metacritic Score
@@ -413,6 +437,14 @@ async function scrapeIMDBmainPageData(movie, downloadFileCallback, db, actualDup
       if (rxTrailerUrl.test(html)) {
         result.$IMDB_Trailer_URL = html.match(rxTrailerUrl)[1].match(/(vi\d+)/)[1];
       }
+    }
+
+    // V3 (fallback)
+    if (!result.$IMDB_Trailer_URL) {
+      const trailer = _.get(jsonDataNext, "props.pageProps.aboveTheFoldData.primaryVideos.edges", []).find((edge) =>
+        /\.trailer$/.test(_.get(edge, "node.contentType.id", ""))
+      );
+      result.$IMDB_Trailer_URL = _.get(trailer, "node.id", null);
     }
 
     logger.log("[scrapeIMDBmainPageData] result.$IMDB_Trailer_URL:", result.$IMDB_Trailer_URL);
@@ -585,9 +617,10 @@ async function scrapeIMDBplotSummaryV2(movie, shortSummary, html) {
   }
 
   try {
-    const jsonDataNext = JSON.parse(
-      html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/)[1]
-    );
+    const jsonDataNext = getNextData(html);
+    if (!jsonDataNext) {
+      throw new Error("__NEXT_DATA__ not found");
+    }
 
     const $IMDB_plotSummaryFull = _.get(
       jsonDataNext,
@@ -902,9 +935,10 @@ async function scrapeIMDBreleaseinfoV1(movie, regions, allowedTitleTypes, html) 
 
 async function scrapeIMDBreleaseinfoV3(movie, regions, allowedTitleTypes, html) {
   try {
-    const jsonDataNext = JSON.parse(
-      html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/)[1]
-    );
+    const jsonDataNext = getNextData(html);
+    if (!jsonDataNext) {
+      throw new Error("__NEXT_DATA__ not found");
+    }
 
     // logger.log("[scrapeIMDBreleaseinfoV3] jsonDataNext:", logger.inspectObject(jsonDataNext));
 
@@ -1035,12 +1069,11 @@ async function scrapeIMDBtechnicalData(movie, actualDuplicate) {
 
     const rxRuntimeValue = /<td class="label"> Runtime <\/td>[\s\S]*?<td>([\s\S]*?)<\/td>/;
 
-    const rxRuntimeValueV2 = /<script id="__NEXT_DATA__".*?type="application\/json">([\s\S]*?)<\/script>/;
+    const jsonData = getNextData(html);
 
-    if (rxRuntimeValueV2.test(html)) {
+    if (jsonData) {
       // v2 (2023-01-28) - utilize JSON
       logger.log("[scrapeIMDBtechnicalData] going for V2");
-      const jsonData = JSON.parse(html.match(rxRuntimeValueV2)[1]);
 
       const runtimeSeconds = _.get(jsonData, "props.pageProps.contentData.entityMetadata.runtime.seconds", null);
       if (runtimeSeconds) {
@@ -1164,9 +1197,7 @@ async function scrapeIMDBParentalGuideData(
   // const response = await helpers.requestAsync(url);
   // const html = response.body;
 
-  const jsonDataNext = JSON.parse(
-    (html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/) || [null, null])[1]
-  );
+  const jsonDataNext = getNextData(html);
 
   if (jsonDataNext) {
     // V3 - using __NEXT_DATA__
@@ -1845,9 +1876,7 @@ async function scrapeIMDBFullCreditsDataV3(movie, html) {
   const credits = [];
 
   // get all available categories from __NEXT_DATA__
-  const jsonDataNext = JSON.parse(
-    (html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/) || [null, "{}"])[1]
-  );
+  const jsonDataNext = getNextData(html) || {};
 
   const creditCategories = _.get(jsonDataNext, "props.pageProps.contentData.categories", []).map((creditCategory) => {
     return {
@@ -2404,9 +2433,7 @@ async function scrapeIMDBPersonDataV3($IMDB_Person_ID, downloadFileCallback, htm
     $LongBio: null,
   };
 
-  const jsonDataNext = JSON.parse(
-    (html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/) || [null, "{}"])[1]
-  );
+  const jsonDataNext = getNextData(html) || {};
 
   // logger.log("[scrapeIMDBPersonDataV3] jsonDataNext:", logger.inspectObject(jsonDataNext));
   result.$LongBio = _.get(jsonDataNext, "props.pageProps.aboveTheFold.bio.text.plaidHtml", null);
@@ -2790,9 +2817,7 @@ async function scrapeIMDBTrailerMediaURLsV3(html) {
     logger.log("[scrapeIMDBTrailerMediaURLsV3] START");
 
     // V3: we partially use the __NEXT_DATA__ data, too
-    const jsonDataNext = JSON.parse(
-      (html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/) || [null, "{}"])[1]
-    );
+    const jsonDataNext = getNextData(html) || {};
 
     // logger.log("[scrapeIMDBTrailerMediaURLsV3] jsonDataNext:", logger.inspectObject(jsonDataNext));
 
