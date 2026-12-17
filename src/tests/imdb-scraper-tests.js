@@ -1299,8 +1299,8 @@ async function testIMDBAdvancedTitleSearch() {
           genres: "Drama, Romance",
           rating: 8.8,
           numVotes: 1850000,
-          runtime: "142 min",
-          detailInfo: "PG-13 | 142 min | Drama, Romance",
+          runtime: "141 min",
+          detailInfo: "PG-13 | 141 min | Drama, Romance",
         },
       },
     ];
