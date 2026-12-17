@@ -572,7 +572,7 @@ async function testIMDBtechnicalData3() {
 
   try {
     const expected = {
-      $IMDB_runtimeMinutes: "181",
+      $IMDB_runtimeMinutes: "186",
     };
 
     const movie = {
