@@ -15,6 +15,9 @@
 ### Fixes
 
 - [x] FIX: don't show an error if IMDB does not provide plot keywords
+- [x] SCRAPER: fix main page data retrieval
+- [x] SCRAPER: fix IMDB Technical Data test
+
 ## v1.5.5
 
 - [x] Fix IMDB Scraper

@@ -211,9 +211,9 @@ async function scrapeIMDBmainPageData(movie, downloadFileCallback, db, actualDup
     // const html = response.body;
 
     // V2: we partially use the application/ld+json data, too
-    const jsonData = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.test(html)
-      ? JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
-      : {};
+    // NOTE: the script tag may carry additional attributes, e.g. data-next-head=""
+    const rxLdJson = /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/;
+    const jsonData = rxLdJson.test(html) ? JSON.parse(html.match(rxLdJson)[1]) : {};
 
     // logger.log("[scrapeIMDBmainPageData] jsonData:", jsonData);
 
