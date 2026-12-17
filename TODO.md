@@ -1,16 +1,20 @@
 # TODO
 
-- [ ] IMDB now offers categorized keywords:
+- [ ] Poster Editor
+  - [ ] check rescan with actual duplicate having user-defined poster
+  - [ ] look into fanart.tv API for poster alternatives
+
+- [WIP] IMDB now offers categorized keywords:
   - Subgenres
   - Franchise
   - Plot Details (these are already used by us as Plot Keywords)
   - Other
   - see: https://www.imdb.com/title/tt0076759/keywords/ 
 
-- [WIP] IMDB Automator Scripts
-  - [WIP] visit an imdb page and interact, observe the network traffic to find the relevant graphql query
-
 - [ ] Grid view for media (#121)
+
+- [ ] Games
+  - [ ] "IMDB score comparison game" (in context of the current list?)
 
 - [ ] BUG: go to Series, manipulate in Sourcepaths filter -> somehow, filters for Movies are shown
   - [ ] go to Movies (even after just clearing the filter cache) -> change Source Paths filters -> somehow "Series" filters are shown
@@ -143,7 +147,6 @@
 - [ ] include find-imdb-tconst-tests in imdb scraper watchdog
 - [ ] fix file/dirbased name when IMDB tconst detection has no result: if the medium is directory-based, then show the directory name and not the file-based name
 - [ ] new filter: min. IMDB votes
-- [ ] "IMDB score comparison game" (in context of the current list?)
 - [ ] curl/wget easylist.txt automatically before build <https://easylist.to/easylist/easylist.txt>
 - [ ] later: properly differentiate V1, V2 and V3 mainPageData handling
 - [ ] later: async db funcs (initDb, syncSqlite)

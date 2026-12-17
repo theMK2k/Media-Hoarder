@@ -8,7 +8,7 @@ This document describes the steps necessary to get a new release done.
 - [ ] Increase Version Number in [../package.json](../package.json)
 - [ ] create `public/history/version-x.y.z.md` from info in [../DONE.md](../DONE.md)
 - [ ] Update history.json (create new entry on top of the others in the array)
-- [ ] Test using `npm run dev[:beta]` - it should show the new version incl. history
+- [ ] Test using `npm start` - it should show the new version incl. history
 - [ ] git push
 
 ## Create Release Draft on GitHub
@@ -27,9 +27,8 @@ git checkout release-next
 npm i
 ./build-win-stable.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 find properly named `*-portable.zip` and `*-setup.exe` in `RELEASE` directory
@@ -44,9 +43,8 @@ git checkout release-next
 npm i
 ./build-linux.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 - find properly named `*.deb`, `*.rpm`, `*.snap`, `*.AppImage` and `*-portable.zip` in `RELEASE` directory
@@ -63,9 +61,8 @@ git pull
 npm i
 ./build-mac.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 - find properly named `*.dmg` in `RELEASE` directory

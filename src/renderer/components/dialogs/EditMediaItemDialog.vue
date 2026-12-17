@@ -16,29 +16,132 @@
 
       <v-card-text style="padding-top: 0px; padding-bottom: 0px">
         <div>
-          <!-- Primary Title -->
-          <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
-            <div style="font-size: 14px; margin-top: 10px">
-              {{ $t("Primary Title") }}
+          <div style="display: flex; gap: 24px; align-items: flex-start">
+            <!-- Poster (left column) -->
+            <div style="flex: 0 0 auto">
+            <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: 0px">
+              <div style="font-size: 14px; margin-top: 10px">
+                {{ $t("Poster") }}
+              </div>
+            </v-row>
+            <div style="margin-top: 8px; margin-bottom: 8px">
+              <v-menu v-model="posterMenu.show" location="bottom start" transition="scale-transition">
+                <template v-slot:activator="{ props: menuProps }">
+                  <div
+                    style="position: relative; height: 180px; width: 120px; cursor: pointer"
+                    v-on:mouseenter="posterHovered = true"
+                    v-on:mouseleave="posterHovered = false"
+                    v-bind="menuProps"
+                  >
+                <v-img
+                  v-if="displayedPosterSmallUrl"
+                  cover
+                  v-bind:src="displayedPosterSmallUrl"
+                  style="border-radius: 6px; height: 180px; width: 120px"
+                ></v-img>
+                <v-icon
+                  v-else
+                  disabled
+                  size="48"
+                  style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)"
+                >
+                  mdi-filmstrip
+                </v-icon>
+                <div
+                  v-show="posterHovered"
+                  style="
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    height: 180px;
+                    width: 120px;
+                    border-radius: 6px;
+                    background-color: rgba(0, 0, 0, 0.55);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    pointer-events: none;
+                  "
+                >
+                  <span
+                    style="
+                      color: #fff;
+                      font-size: 13px;
+                      font-weight: 500;
+                      letter-spacing: 0.5px;
+                      text-align: center;
+                      padding: 0 6px;
+                      text-shadow: #000 0 0 2px, #000 0 0 2px;
+                    "
+                  >
+                    {{ $t("click for menu") }}
+                  </span>
+                </div>
+                <v-tooltip
+                  v-if="displayedPosterSmallUrl && !displayedPosterLargeUrl"
+                  location="top"
+                >
+                  <template v-slot:activator="{ props }">
+                    <v-icon
+                      v-bind="props"
+                      color="warning"
+                      size="20"
+                      style="position: absolute; top: 4px; right: 4px; background-color: rgba(0,0,0,0.55); border-radius: 50%; padding: 2px"
+                    >
+                      mdi-alert
+                    </v-icon>
+                  </template>
+                  <span>{{ $t("The high resolution variant of this poster is missing_") }}</span>
+                </v-tooltip>
+                  </div>
+                </template>
+                <v-list dark>
+                  <v-list-item
+                    v-if="displayedPosterLargeUrl || displayedPosterSmallUrl"
+                    v-on:click="onPosterMenuShowPreview"
+                  >
+                    <v-list-item-title>{{ $t("Show Preview") }}</v-list-item-title>
+                  </v-list-item>
+                  <v-list-item v-on:click="onPosterMenuAddReplace">
+                    <v-list-item-title>
+                      {{ displayedPosterLargeUrl || displayedPosterSmallUrl ? $t("Replace Poster") : $t("Add Poster") }}
+                    </v-list-item-title>
+                  </v-list-item>
+                  <v-list-item v-if="isUserPoster" v-on:click="onPosterMenuRemove">
+                    <v-list-item-title>{{ $t("Remove Poster") }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
             </div>
-          </v-row>
-          <v-text-field v-model="mediaItem.Name" variant="underlined"></v-text-field>
+          </div>
 
-          <!-- Secondary Title -->
-          <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
-            <div style="font-size: 14px; margin-top: 10px">
-              {{ $t("Secondary Title") }}
-            </div>
-          </v-row>
-          <v-text-field v-model="mediaItem.Name2" variant="underlined"></v-text-field>
+            <!-- Titles (right column) -->
+            <div style="flex: 1 1 auto; min-width: 0">
+              <!-- Primary Title -->
+              <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
+                <div style="font-size: 14px; margin-top: 10px">
+                  {{ $t("Primary Title") }}
+                </div>
+              </v-row>
+              <v-text-field v-model="mediaItem.Name" variant="underlined"></v-text-field>
 
-          <!-- Release Year -->
-          <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
-            <div style="font-size: 14px; margin-top: 10px">
-              {{ $t("Release Year") }}
+              <!-- Secondary Title -->
+              <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
+                <div style="font-size: 14px; margin-top: 10px">
+                  {{ $t("Secondary Title") }}
+                </div>
+              </v-row>
+              <v-text-field v-model="mediaItem.Name2" variant="underlined"></v-text-field>
+
+              <!-- Release Year -->
+              <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: -16px">
+                <div style="font-size: 14px; margin-top: 10px">
+                  {{ $t("Release Year") }}
+                </div>
+              </v-row>
+              <v-text-field v-model="mediaItem.startYear" variant="underlined"></v-text-field>
             </div>
-          </v-row>
-          <v-text-field v-model="mediaItem.startYear" variant="underlined"></v-text-field>
+          </div>
 
           <!-- Description -->
           <v-row style="margin-top: 8px; margin-left: 0px; margin-bottom: 0px">
@@ -422,10 +525,39 @@
         <v-btn class="xs-fullwidth" variant="tonal" color="primary" v-on:click.stop="onOKClick"> OK </v-btn>
       </v-card-actions>
     </v-card>
+
+    <mk-poster-preview-dialog
+      v-bind:show="posterPreviewDialog.show"
+      v-bind:posterUrl="posterPreviewDialog.fullPosterUrl"
+      v-on:update:show="posterPreviewDialog.show = $event"
+    ></mk-poster-preview-dialog>
+
+    <mk-poster-input-dialog
+      v-bind:show="posterInputDialog.show"
+      v-bind:hasCurrentPoster="!!posterInputDialog.fullPosterUrl"
+      v-on:update:show="posterInputDialog.show = $event"
+      v-on:confirm="onPosterInputConfirm"
+      v-on:cancel="posterInputDialog.show = false"
+    ></mk-poster-input-dialog>
+
+    <mk-remove-poster-dialog
+      v-bind:show="removePosterDialog.show"
+      v-bind:title="$t('Remove poster')"
+      v-bind:question="removePosterDialog.question"
+      v-bind:yes="$t('YES, REMOVE')"
+      v-bind:no="$t('No')"
+      yesColor="error"
+      noColor="secondary"
+      v-on:update:show="removePosterDialog.show = $event"
+      v-on:yes="onConfirmRemovePoster"
+      v-on:no="removePosterDialog.show = false"
+    ></mk-remove-poster-dialog>
   </v-dialog>
 </template>
 
 <script>
+import fs from "fs";
+
 import logger from "@helpers/logger.js";
 import * as _ from "lodash";
 
@@ -438,7 +570,17 @@ const $t = i18n.global.t;
 import { languageCodeNameMapping } from "@/languages.js";
 import { deepDiffMapper } from "@helpers/deep-diff-mapper.js";
 
+import PosterInputDialog from "@renderer/components/dialogs/PosterInputDialog.vue";
+import PosterPreviewDialog from "@renderer/components/dialogs/PosterPreviewDialog.vue";
+import Dialog from "@renderer/components/dialogs/Dialog.vue";
+
 export default {
+  components: {
+    "mk-poster-input-dialog": PosterInputDialog,
+    "mk-poster-preview-dialog": PosterPreviewDialog,
+    "mk-remove-poster-dialog": Dialog,
+  },
+
   props: ["show", "type", "caption", "mediaItem"],
 
   emits: ["update:show", "ok", "cancel"],
@@ -456,6 +598,24 @@ export default {
       selectedAudioLanguage: null,
       showAddSubtitleLanguageDialog: false,
       selectedSubtitleLanguage: null,
+      posterPreviewDialog: {
+        show: false,
+        fullPosterUrl: null,
+      },
+      posterInputDialog: {
+        show: false,
+        fullPosterUrl: null,
+      },
+      removePosterDialog: {
+        show: false,
+        question: null,
+      },
+      posterMenu: {
+        show: false,
+      },
+      stagedPoster: null,
+      removeUserPoster: false,
+      posterHovered: false,
     };
   },
 
@@ -464,10 +624,30 @@ export default {
       logger.log("[mediaItem] changed:", newValue);
 
       this.mediaItemBackup = newValue ? JSON.parse(JSON.stringify(newValue)) : {};
+      this.stagedPoster = null;
+      this.removeUserPoster = false;
     },
   },
 
   computed: {
+    displayedPosterSmallUrl() {
+      if (this.stagedPoster) return this.stagedPoster.previewUrl;
+      if (this.removeUserPoster) return this.mediaItem.IMDB_posterSmall_URL;
+      return this.mediaItem.posterSmall_URL || this.mediaItem.IMDB_posterSmall_URL;
+    },
+
+    displayedPosterLargeUrl() {
+      if (this.stagedPoster) return this.stagedPoster.previewUrl;
+      if (this.removeUserPoster) return this.mediaItem.IMDB_posterLarge_URL;
+      return this.mediaItem.posterLarge_URL || this.mediaItem.IMDB_posterLarge_URL;
+    },
+
+    isUserPoster() {
+      if (this.stagedPoster) return true;
+      if (this.removeUserPoster) return false;
+      return !!(this.mediaItem.posterSmall_URL || this.mediaItem.posterLarge_URL);
+    },
+
     languages() {
       return Object.keys(languageCodeNameMapping)
         .map((languageCode) => {
@@ -645,6 +825,65 @@ export default {
         await store.updateMediaRecordField(this.mediaItem.id_Movies, "plotSummaryFull", plotSummaryFull);
       }
 
+      if (this.removeUserPoster) {
+        const userSmallRel = `extras/id_Movies_${this.mediaItem.id_Movies}_posterSmall.jpg`;
+        const userLargeRel = `extras/id_Movies_${this.mediaItem.id_Movies}_posterLarge.jpg`;
+
+        try {
+          const userSmallAbs = helpers.getDataPath(userSmallRel);
+          const userLargeAbs = helpers.getDataPath(userLargeRel);
+          if (fs.existsSync(userSmallAbs)) fs.unlinkSync(userSmallAbs);
+          if (fs.existsSync(userLargeAbs)) fs.unlinkSync(userLargeAbs);
+        } catch (err) {
+          logger.error("[onOKClick] failed to delete user poster files:", err);
+        }
+
+        await store.updateMediaRecordField(this.mediaItem.id_Movies, "posterSmall_URL", null);
+        await store.updateMediaRecordField(this.mediaItem.id_Movies, "posterLarge_URL", null);
+
+        this.mediaItem.posterSmall_URL = null;
+        this.mediaItem.posterLarge_URL = null;
+
+        this.removeUserPoster = false;
+        hasChanges = true;
+      }
+
+      if (this.stagedPoster) {
+        if (!this.mediaItem.id_Movies) {
+          return eventBus.showSnackbar("error", $t("Cannot save poster_ this item has no identifier_"));
+        }
+
+        const largePath = this.posterRelativePath("Large");
+        const smallPath = this.posterRelativePath("Small");
+
+        try {
+          const base64 = this.stagedPoster.source.dataUrl.split(",")[1] || "";
+          const largeBuffer = Buffer.from(base64, "base64");
+
+          const smallDataUrl = await this.resizeImageToDataUrl(this.stagedPoster.source.dataUrl, 300, 400);
+          const smallBuffer = Buffer.from(smallDataUrl.split(",")[1] || "", "base64");
+
+          await helpers.writeBinaryFileToDataPath(largePath, largeBuffer);
+          await helpers.writeBinaryFileToDataPath(smallPath, smallBuffer);
+        } catch (err) {
+          logger.error("[onOKClick] failed to write poster:", err);
+          return eventBus.showSnackbar("error", $t("Failed to save poster_"));
+        }
+
+        await store.updateMediaRecordField(this.mediaItem.id_Movies, "posterLarge_URL", largePath);
+        await store.updateMediaRecordField(this.mediaItem.id_Movies, "posterSmall_URL", smallPath);
+
+        const ts = Date.now();
+        this.mediaItem.posterLarge_URL =
+          "local-resource://" + helpers.getDataPath(largePath).replace(/\\/g, "\\\\") + "?t=" + ts;
+        this.mediaItem.posterSmall_URL =
+          "local-resource://" + helpers.getDataPath(smallPath).replace(/\\/g, "\\\\") + "?t=" + ts;
+
+        hasChanges = true;
+
+        this.stagedPoster = null;
+      }
+
       // /!\ Important /!\
       // If new fields are added to this dialog, also enhance store.deleteIMDBData
 
@@ -687,6 +926,89 @@ export default {
       this.mediaItem.Genres.splice(index, 1);
 
       logger.log("[onRemoveGenre] genre array (after):", this.mediaItem.Genres);
+    },
+
+    onShowFullPoster(url) {
+      this.posterPreviewDialog.fullPosterUrl = url;
+      this.posterPreviewDialog.show = true;
+    },
+
+    onPosterMenuShowPreview() {
+      this.onShowFullPoster(this.displayedPosterLargeUrl || this.displayedPosterSmallUrl);
+    },
+
+    onPosterMenuAddReplace() {
+      this.posterInputDialog.fullPosterUrl = this.displayedPosterLargeUrl || this.displayedPosterSmallUrl;
+      this.posterInputDialog.show = true;
+    },
+
+    onPosterMenuRemove() {
+      this.onRequestRemovePoster();
+    },
+
+    onRequestRemovePoster() {
+      let question = $t("Are you sure you want to remove the user-provided poster_");
+
+      if (this.mediaItem.IMDB_posterSmall_URL || this.mediaItem.IMDB_posterLarge_URL) {
+        question += " " + $t("This will recover the IMDB-provided poster_");
+      }
+
+      this.removePosterDialog.question = question;
+      this.removePosterDialog.show = true;
+    },
+
+    onConfirmRemovePoster() {
+      logger.log("[onConfirmRemovePoster] staging removal for id_Movies:", this.mediaItem.id_Movies);
+
+      this.removePosterDialog.show = false;
+      this.stagedPoster = null;
+      this.removeUserPoster = true;
+
+      this.posterPreviewDialog.fullPosterUrl = this.displayedPosterLargeUrl || this.displayedPosterSmallUrl;
+      this.posterPreviewDialog.show = false;
+    },
+
+    onPosterInputConfirm(payload) {
+      logger.log("[onPosterInputConfirm] payload:", payload);
+
+      const { source } = payload;
+      if (!source) {
+        this.posterInputDialog.show = false;
+        return;
+      }
+
+      this.stagedPoster = { source, previewUrl: source.dataUrl };
+      this.removeUserPoster = false;
+      this.posterPreviewDialog.fullPosterUrl = source.dataUrl;
+      this.posterInputDialog.show = false;
+      this.posterPreviewDialog.show = false;
+    },
+
+    posterRelativePath(variant) {
+      return `extras/id_Movies_${this.mediaItem.id_Movies}_poster${variant}.jpg`;
+    },
+
+    resizeImageToDataUrl(sourceUrl, maxWidth, maxHeight) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(maxWidth / img.naturalWidth, maxHeight / img.naturalHeight, 1);
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = (err) => reject(err || new Error("Image load failed"));
+        img.src = sourceUrl;
+      });
     },
 
     onShowAddGenreDialog() {

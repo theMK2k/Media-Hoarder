@@ -505,7 +505,7 @@ async function testIMDBtechnicalData() {
 
   try {
     const expected = {
-      $IMDB_runtimeMinutes: "181",
+      $IMDB_runtimeMinutes: "186",
     };
 
     const movie = {
@@ -572,7 +572,7 @@ async function testIMDBtechnicalData3() {
 
   try {
     const expected = {
-      $IMDB_runtimeMinutes: "181",
+      $IMDB_runtimeMinutes: "186",
     };
 
     const movie = {
@@ -1299,8 +1299,8 @@ async function testIMDBAdvancedTitleSearch() {
           genres: "Drama, Romance",
           rating: 8.8,
           numVotes: 1850000,
-          runtime: "142 min",
-          detailInfo: "PG-13 | 142 min | Drama, Romance",
+          runtime: "141 min",
+          detailInfo: "PG-13 | 141 min | Drama, Romance",
         },
       },
     ];

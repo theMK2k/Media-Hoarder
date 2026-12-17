@@ -1,5 +1,30 @@
 # DONE
 
+## v1.6.0
+
+### Features
+
+- [x] Poster Editor
+  - [x] show poster in EditMediaItemDialog
+  - [x] when poster is clicked, a menu is shown (Add, Replace, Remove, Show Preview)
+  - [x] a poster preview dialog allows to view the poster in full size incl. zoom option
+  - [x] Add/Replace allows browse, drag & drop and pasting of images
+  - [x] user-defined image is stored as id_Movies_01234_posterSmall/Large.jpg
+  - [x] low-res images are generated from high res images
+
+### Fixes
+
+- [x] FIX: don't show an error if IMDB does not provide plot keywords
+- [x] SCRAPER: fix main page data retrieval
+- [x] SCRAPER: fix IMDB Technical Data test
+
+### Backend
+
+- [x] IMDB Automator Scripts
+  - [x] visit an imdb page and interact, observe the network traffic to find the relevant graphql query
+
+
+
 ## v1.5.5
 
 - [x] Fix IMDB Scraper
