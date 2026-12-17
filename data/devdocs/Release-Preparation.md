@@ -27,9 +27,8 @@ git checkout release-next
 npm i
 ./build-win-stable.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 find properly named `*-portable.zip` and `*-setup.exe` in `RELEASE` directory
@@ -44,9 +43,8 @@ git checkout release-next
 npm i
 ./build-linux.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 - find properly named `*.deb`, `*.rpm`, `*.snap`, `*.AppImage` and `*-portable.zip` in `RELEASE` directory
@@ -63,9 +61,8 @@ git pull
 npm i
 ./build-mac.sh
 
-cd RELEASE
 gh release list
-gh release upload vX.Y.Z *
+gh release upload vX.Y.Z RELEASE/*
 ```
 
 - find properly named `*.dmg` in `RELEASE` directory
