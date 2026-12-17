@@ -1,6 +1,4 @@
-# Media Hoarder v1.6.0-beta.2 Changelog
-
-This is the BETA release of Media Hoarder v1.6.0
+# Media Hoarder v1.6.0 Changelog
 
 ## Updates in 1.6.0
 
@@ -22,5 +20,6 @@ This is the BETA release of Media Hoarder v1.6.0
 
 ### Fixes
 
-- (since 1.6.0-beta.2) SCRAPER: Main Page Data (Trailer URL), Full Credits Data, and Series Episodes
+- SCRAPER: Main Page Data (Trailer URL), Full Credits Data, and Series Episodes
+- SCRAPER: fix main page data retrieval
 - FIX: don't show an error if IMDB does not provide plot keywords (#136)

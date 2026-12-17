@@ -1,6 +1,6 @@
 # DONE
 
-## Next (v1.6.0-beta.1)
+## v1.6.0
 
 ### Features
 
@@ -17,6 +17,13 @@
 - [x] FIX: don't show an error if IMDB does not provide plot keywords
 - [x] SCRAPER: fix main page data retrieval
 - [x] SCRAPER: fix IMDB Technical Data test
+
+### Backend
+
+- [x] IMDB Automator Scripts
+  - [x] visit an imdb page and interact, observe the network traffic to find the relevant graphql query
+
+
 
 ## v1.5.5
 

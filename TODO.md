@@ -11,9 +11,6 @@
   - Other
   - see: https://www.imdb.com/title/tt0076759/keywords/ 
 
-- [WIP] IMDB Automator Scripts
-  - [WIP] visit an imdb page and interact, observe the network traffic to find the relevant graphql query
-
 - [ ] Grid view for media (#121)
 
 - [ ] Games
